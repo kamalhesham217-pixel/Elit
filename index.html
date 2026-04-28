@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>منظم الوقت - مصفوفة أيزنهاور</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', 'Cairo', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8f0f5 0%, #d4e4ed 100%);
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+        }
+
+        /* رأس الموقع */
+        .header {
+            background: linear-gradient(135deg, #2E7D32, #4CAF50);
+            color: white;
+            padding: 16px;
+            border-radius: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .welcome-text h2 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .welcome-text p {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .date-box {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        /* المربعات الأربعة */
+        .matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .quadrant {
+            background: white;
+            border-radius: 20px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quadrant h3 {
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task-list {
+            flex: 1;
+            max-height: 250px;
+            overflow-y: auto;
+            margin: 8px 0;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 8px;
+            margin: 6px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .task-text {
+            flex: 1;
+            word-break: break-word;
+            margin-left: 8px;
+        }
+
+        .complete-btn, .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 8px;
+        }
+
+        .add-task-form {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .add-task-form input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .add-task-form button {
+            padding: 6px 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* ألوان المربعات */
+        .critical { border-top: 4px solid #FF4D4D; }
+        .critical h3 { color: #FF4D4D; }
+
+        .important { 
+            border-top: 4px solid #FFD93D;
+            animation: gentlePulse 2s infinite;
+        }
+        .important h3 { color: #FFB800; }
+
+        .urgent { border-top: 4px solid #4D96FF; }
+        .urgent h3 { color: #4D96FF; }
+
+        .trivial { border-top: 4px solid #D3D3D3; }
+        .trivial h3 { color: #999; }
+
+        @keyframes gentlePulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(255,193,7,0.3); }
+            50% { box-shadow: 0 0 20px rgba(255,193,7,0.6); }
+        }
+
+        /* ========== المواعيد الثابتة - تصميم جديد للموبايل ========== */
+        .fixed-schedule {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .schedule-title {
+            color: #6A4C93;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-schedule-btn {
+            background: #6A4C93;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .day-selector {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .day-tab {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 25px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .day-tab.active {
+            background: #6A4C93;
+            color: white;
+        }
+
+        .fixed-tasks-container {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 12px;
+            min-height: 150px;
+        }
+
+        .fixed-task-item {
+            background: white;
+            padding: 10px 12px;
+            margin: 8px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .fixed-task-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .no-tasks {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 0.85rem;
+        }
+
+        .add-fixed-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .add-fixed-form input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        /* الشجرة */
+        .tree-section {
+            background: linear-gradient(135deg, #1a472a, #2d5a3b);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tree-section::before {
+            content: '🌟';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            opacity: 0.5;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .tree-canvas {
+            font-size: 4rem;
+            margin: 10px 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            cursor: pointer;
+        }
+
+        .tree-stats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            height: 8px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #FFD93D;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .motivation-text {
+            color: #FFD93D;
+            font-size: 0.75rem;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        /* خطة اليوم */
+        .daily-plan {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .plan-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 16px;
+            margin-top: 10px;
+            color: white;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .reset-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 16px;
+            width: 100%;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            background: #FFD93D;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* شاشة تسجيل الدخول */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 28px;
+            border-radius: 32px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .login-card h2 {
+            color: #2E7D32;
+            margin-bottom: 10px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            font-size: 1rem;
+        }
+
+        button {
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        @media (max-width: 500px) {
+            body { padding: 8px; }
+            .matrix { gap: 8px; }
+            .quadrant { padding: 10px; min-height: 280px; }
+            .tree-canvas { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+    let currentUser = null;
+    let currentSelectedDay = 0; // 0 = الأحد
+    
+    const defaultTasks = {
+        critical: [], important: [], urgent: [], trivial: [],
+        fixedSchedule: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }
+    };
+    
+    function saveUserData() {
+        if (!currentUser) return;
+        const userData = {
+            name: currentUser.name,
+            birthDate: currentUser.birthDate,
+            tasks: currentUser.tasks,
+            completedCount: currentUser.completedCount,
+            treeStage: currentUser.treeStage,
+            lastCompletionDate: currentUser.lastCompletionDate,
+            dailyProgress: currentUser.dailyProgress
+        };
+        localStorage.setItem(`user_${currentUser.name}`, JSON.stringify(userData));
+    }
+    
+    function loadUserData(username, birthDate) {
+        const stored = localStorage.getItem(`user_${username}`);
+        if (stored) {
+            const data = JSON.parse(stored);
+            return {
+                name: data.name,
+                birthDate: data.birthDate,
+                tasks: data.tasks || defaultTasks,
+                completedCount: data.completedCount || 0,
+                treeStage: data.treeStage || 1,
+                lastCompletionDate: data.lastCompletionDate || null,
+                dailyProgress: data.dailyProgress || 0
+            };
+        } else {
+            return {
+                name: username,
+                birthDate: birthDate,
+                tasks: JSON.parse(JSON.stringify(defaultTasks)),
+                completedCount: 0,
+                treeStage: 1,
+                lastCompletionDate: null,
+                dailyProgress: 0
+            };
+        }
+    }
+    
+    function showNotification(msg, isSuccess = false) {
+        const notif = document.createElement('div');
+        notif.className = 'notification';
+        notif.innerHTML = isSuccess ? '✅ ' + msg : '🎯 ' + msg;
+        if (!isSuccess) notif.style.background = '#FFD93D';
+        else notif.style.background = '#4CAF50';
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 2500);
+    }
+    
+    function getTreeArt(stage) {
+        const trees = {
+            1: { emoji: '🌰', art: '🌱 بذرة صغيرة', msg: '💪 ابدأ رحلتك! كل مهمة تنجزها تخلي البذرة تكبر' },
+            2: { emoji: '🌿', art: '🌿🍃 برعم أخضر', msg: '🌱 بداية جميلة! استمر، الشجرة بتنمو' },
+            3: { emoji: '🌱', art: '🌱🌿🍃 شجرة صغيرة', msg: '🎉 يلا كمل! أوراق جديدة بتظهر' },
+            4: { emoji: '🌳', art: '🌳🌿🍃🌱 شجرة متوسطة', msg: '🌟 رائع! شجرتك بقت قوية' },
+            5: { emoji: '🎄', art: '🎄🌳🍂🍃 شجرة كبيرة 🌟', msg: '🏆 أنت بطل! الشجرة بقت ضخمة' },
+            6: { emoji: '🍎🍊', art: '🌳🍎🍊🍋🍒 شجرة مثمرة!!!', msg: '👑 أسطورة! شجرتك أثمرت 🍎🍊' }
+        };
+        return trees[stage] || trees[1];
+    }
+    
+    function updateTreeStage() {
+        if (!currentUser) return;
+        let completed = currentUser.completedCount;
+        if (completed >= 60) currentUser.treeStage = 6;
+        else if (completed >= 40) currentUser.treeStage = 5;
+        else if (completed >= 25) currentUser.treeStage = 4;
+        else if (completed >= 12) currentUser.treeStage = 3;
+        else if (completed >= 5) currentUser.treeStage = 2;
+        else currentUser.treeStage = 1;
+        
+        const today = new Date().toDateString();
+        if (currentUser.lastCompletionDate !== today) {
+            currentUser.dailyProgress = 0;
+        } else {
+            currentUser.dailyProgress = Math.min(currentUser.completedCount % 10, 10);
+        }
+        
+        saveUserData();
+    }
+    
+    function addTask(quadrant, taskText) {
+        if (!taskText.trim()) return;
+        currentUser.tasks[quadrant].push({
+            id: Date.now(),
+            text: taskText.substring(0, 100),
+            completed: false
+        });
+        saveUserData();
+        renderApp();
+        if (quadrant === 'important') {
+            showNotification('✨ دي المهام اللي هتفرق في مستقبلك! خصصلها وقت', false);
+        }
+    }
+    
+    function completeTask(quadrant, taskId) {
+        const taskIndex = currentUser.tasks[quadrant].findIndex(t => t.id === taskId);
+        if (taskIndex !== -1 && !currentUser.tasks[quadrant][taskIndex].completed) {
+            currentUser.tasks[quadrant][taskIndex].completed = true;
+            currentUser.completedCount++;
+            
+            const today = new Date().toDateString();
+            if (currentUser.lastCompletionDate !== today) {
+                currentUser.lastCompletionDate = today;
+                currentUser.dailyProgress = 1;
+                showNotification('🎉 أول إنجاز في اليوم! كمل كده يا بطل', true);
+            } else {
+                currentUser.dailyProgress++;
+                const treeInfo = getTreeArt(currentUser.treeStage);
+                showNotification(`🌱 ${treeInfo.msg} | +1 إنجاز`, true);
+            }
+            
+            updateTreeStage();
+            saveUserData();
+            renderApp();
+        }
+    }
+    
+    function deleteTask(quadrant, taskId) {
+        currentUser.tasks[quadrant] = currentUser.tasks[quadrant].filter(t => t.id !== taskId);
+        saveUserData();
+        renderApp();
+    }
+    
+    function addFixedTask(dayIndex, taskText) {
+        if (!taskText.trim()) return;
+        currentUser.tasks.fixedSchedule[dayIndex].push({
+            id: Date.now(),
+            text: taskText.substring(0, 80)
+        });
+        saveUserData();
+        renderApp();
+        showNotification(`📅 تم إضافة موعد ليوم ${weekDays[dayIndex]}`, true);
+    }
+    
+    function deleteFixedTask(dayIndex, taskId) {
+        currentUser.tasks.fixedSchedule[dayIndex] = currentUser.tasks.fixedSchedule[dayIndex].filter(t => t.id !== taskId);
+        saveUserData();
+        renderApp();
+    }
+    
+    function generateDailyPlan() {
+        const criticalCount = currentUser.tasks.critical.filter(t => !t.completed).length;
+        const importantCount = currentUser.tasks.important.filter(t => !t.completed).length;
+        const urgentCount = currentUser.tasks.urgent.filter(t => !t.completed).length;
+        
+        if (criticalCount > 0) {
+            return `🔴 عاجل جداً! عندك ${criticalCount} مهام لازم تخلصها النهاردة أولاً.`;
+        } else if (importantCount > 0) {
+            return `🟡 فرصتك الذهبية! ركز على ${importantCount} مهام مهمة لمستقبلك. خصص لهم ساعة اليوم.`;
+        } else if (urgentCount > 0) {
+            return `🔵 عندك ${urgentCount} مهام عاجلة بس مش مهمة. خلصها بسرعة وارجع للشجرة 🌳`;
+        } else {
+            return `🌟 ممتاز! أنت متقدم. روح شوف المواعيد الثابتة وخطط ليوم غد 💪`;
+        }
+    }
+    
+    const weekDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    
+    function renderApp() {
+        if (!currentUser) return;
+        
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const planText = generateDailyPlan();
+        const treeInfo = getTreeArt(currentUser.treeStage);
+        const progressPercent = Math.min((currentUser.completedCount / 60) * 100, 100);
+        
+        const fixedTasksOfDay = currentUser.tasks.fixedSchedule[currentSelectedDay] || [];
+        
+        const html = `
+            <div class="header">
+                <div class="user-info">
+                    <div class="welcome-text">
+                        <h2>مرحبًا ${currentUser.name} 👋</h2>
+                        <p>🎂 ${currentUser.birthDate}</p>
+                    </div>
+                    <div class="date-box">
+                        📅 ${formattedDate}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="matrix">
+                <div class="quadrant critical">
+                    <h3>🔴 مهم + عاجل</h3>
+                    <div class="task-list">${renderTaskList(currentUser.tasks.critical, 'critical')}</div>
+                    <form class="add-task-form" onsubmit="event.preventDefault(); addTaskFromInput('critical')">
+                        <input type="text" id="critical-input" placeholder="أضف مهمة...">
+                        <button type="submit">➕</button>
+                    </form>
+                </div>
+                
+                <div class="quadrant important">
+                    <h3>🟡 مهم + غير عاجل ✨</h3>
+                    <div class="task-list">${renderTaskList(currentUser.tasks.important, 'important')}</div>
+                    <form class="add-task-form" onsubmit="event.preventDefault(); addTaskFromInput('important')">
+                        <input type="text" id="important-input" placeholder="أضف مهمة...">
+                        <button type="submit">➕</button>
+                    </form>
+                </div>
+                
+                <div class="quadrant urgent">
+                    <h3>🔵 غير مهم + عاجل</h3>
+                    <div class="task-list">${renderTaskList(currentUser.tasks.urgent, 'urgent')}</div>
+                    <form class="add-task-form" onsubmit="event.preventDefault(); addTaskFromInput('urgent')">
+                        <input type="text" id="urgent-input" placeholder="أضف مهمة...">
+                        <button type="submit">➕</button>
+                    </form>
+                </div>
+                
+                <div class="quadrant trivial">
+                    <h3>⚪ غير مهم + غير عاجل</h3>
+                    <div class="task-list">${renderTaskList(currentUser.tasks.trivial, 'trivial')}</div>
+                    <form class="add-task-form" onsubmit="event.preventDefault(); addTaskFromInput('trivial')">
+                        <input type="text" id="trivial-input" placeholder="أضف مهمة...">
+                        <button type="submit">➕</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- المواعيد الثابتة - تصميم جديد -->
+            <div class="fixed-schedule">
+                <div class="schedule-header">
+                    <div class="schedule-title">
+                        <span>📅</span>
+                        <span>المواعيد الثابتة</span>
+                    </div>
+                </div>
+                
+                <div class="day-selector" id="daySelector">
+                    ${weekDays.map((day, idx) => `
+                        <div class="day-tab ${idx === currentSelectedDay ? 'active' : ''}" onclick="selectDay(${idx})">
+                            ${day}
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="fixed-tasks-container">
+                    <div id="fixedTasksList">
+                        ${fixedTasksOfDay.length === 0 ? 
+                            '<div class="no-tasks">📝 لا توجد مواعيد ثابتة لهذا اليوم</div>' : 
+                            fixedTasksOfDay.map(task => `
+                                <div class="fixed-task-item">
+                                    <span class="fixed-task-text">📌 ${escapeHtml(task.text)}</span>
+                                    <button class="delete-btn" onclick="deleteFixedTask(${currentSelectedDay}, ${task.id})">🗑️</button>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+                    
+                    <form class="add-fixed-form" onsubmit="event.preventDefault(); addFixedFromInput()">
+                        <input type="text" id="fixed-input" placeholder="مثال: اجتماع الساعة 10 صباحاً">
+                        <button type="submit" style="background:#6A4C93;">➕ أضف</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="tree-section">
+                <div class="tree-canvas" id="treeCanvas">
+                    ${treeInfo.emoji} ${treeInfo.art}
+                </div>
+                <div class="tree-stats">
+                    <div class="stat">🏆 ${currentUser.completedCount} إنجاز</div>
+                    <div class="stat">🌿 مستوى ${currentUser.treeStage}/6</div>
+                    <div class="stat">⚡ اليوم: ${currentUser.dailyProgress}/10</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+                </div>
+                <div class="motivation-text">
+                    💡 ${treeInfo.msg}
+                </div>
+            </div>
+            
+            <div class="daily-plan">
+                <h3>📋 خطة عمل اليوم</h3>
+                <div class="plan-content">
+                    ${planText}
+                </div>
+            </div>
+            
+            <button class="reset-btn" onclick="resetAllTasks()">🗑️ مسح كل المهام (الإنجازات باقية)</button>
+        `;
+        
+        document.getElementById('app').innerHTML = html;
+        
+        const treeEl = document.getElementById('treeCanvas');
+        if (treeEl) {
+            treeEl.addEventListener('click', () => {
+                showNotification(treeInfo.msg, true);
+            });
+        }
+    }
+    
+    function renderTaskList(tasks, quadrant) {
+        if (!tasks || tasks.length === 0) return '<p style="color:#aaa; text-align:center; font-size:0.75rem;">📝 لا مهام</p>';
+        return tasks.filter(t => !t.completed).map(task => `
+            <div class="task-item">
+                <span class="task-text">${escapeHtml(task.text)}</span>
+                <div>
+                    <button class="complete-btn" onclick="completeTask('${quadrant}', ${task.id})">✅</button>
+                    <button class="delete-btn" onclick="deleteTask('${quadrant}', ${task.id})">🗑️</button>
+                </div>
+            </div>
+        `).join('') + tasks.filter(t => t.completed).map(task => `
+            <div class="task-item" style="opacity:0.5; background:#e8f5e9;">
+                <span class="task-text"><s>${escapeHtml(task.text)}</s></span>
+                <button class="delete-btn" onclick="deleteTask('${quadrant}', ${task.id})">🗑️</button>
+            </div>
+        `).join('');
+    }
+    
+    window.addTaskFromInput = function(quadrant) {
+        const input = document.getElementById(`${quadrant}-input`);
+        if (input && input.value) {
+            addTask(quadrant, input.value);
+            input.value = '';
+        }
+    };
+    
+    window.addFixedFromInput = function() {
+        const input = document.getElementById('fixed-input');
+        if (input && input.value) {
+            addFixedTask(currentSelectedDay, input.value);
+            input.value = '';
+        }
+    };
+    
+    window.selectDay = function(dayIndex) {
+        currentSelectedDay = dayIndex;
+        renderApp();
+    };
+    
+    window.resetAllTasks = function() {
+        if (confirm('⚠️ هل أنت متأكد؟ سيتم حذف المهام الحالية لكن إنجازاتك وشجرتك هتفضل')) {
+            currentUser.tasks = JSON.parse(JSON.stringify(defaultTasks));
+            saveUserData();
+            renderApp();
+            showNotification('تم مسح المهام مع الحفاظ على إنجازاتك', true);
+        }
+    };
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function showLoginScreen() {
+        const loginHtml = `
+            <div class="login-screen" id="loginScreen">
+                <div class="login-card">
+                    <h2>🌳 منظم وقت أيزنهاور</h2>
+                    <p>نظم وقتك وازرع شجرتك 🎯</p>
+                    <input type="text" id="login-name" placeholder="اسمك" autocomplete="off">
+                    <input type="date" id="login-birth">
+                    <button id="login-btn" style="background:#4CAF50; color:white; border:none; padding:14px; width:100%; border-radius:20px; margin-top:10px; font-size:1rem;">🚀 ابدأ رحلتك</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('app').innerHTML = loginHtml;
+        
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const name = document.getElementById('login-name').value.trim();
+            const birth = document.getElementById('login-birth').value;
+            if (!name || !birth) {
+                alert('من فضلك أدخل اسمك وتاريخ ميلادك');
+                return;
+            }
+            currentUser = loadUserData(name, birth);
+            renderApp();
+        });
+    }
+    
+    window.completeTask = completeTask;
+    window.deleteTask = deleteTask;
+    window.deleteFixedTask = deleteFixedTask;
+    
+    showLoginScreen();
+</script>
+</body>
+</html>
